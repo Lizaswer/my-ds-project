@@ -20,6 +20,7 @@ venv/
 data/
 models/
 *.csv
+!reports/load_test.csv
 *.parquet
 *.pkl
 
@@ -40,3 +41,5 @@ metrics.json
 # Local experiment-generated files
 configs/temp_*.yaml
 
+
+model_repository/*/1/model.onnx
