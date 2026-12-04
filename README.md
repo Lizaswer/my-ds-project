@@ -55,3 +55,26 @@ make serve-up
 curl -F file=@data/processed/v1/images/test_00000.png http://localhost:8080/predict
 
 Обертка читает stats.json, выполняет RGB/32x32/ToTensor-нормализацию и обращается к Triton через HTTP. Triton работает с двумя CPU-инстансами и dynamic batching (задержка 500 мкс). Проверка метрик выполняется make verify, допуски по умолчанию: loss 0.02, accuracy/F1 0.01. Результат нагрузочного теста: reports/load_test.md.
+
+## Demo
+
+The Gradio frontend runs in its own container and talks only to the serving HTTP wrapper from HW4.
+
+```bash
+make export
+make demo-up
+```
+
+Open http://localhost:7860. Drag a PNG/JPEG into the window, choose a file, or click one of the test examples. The UI shows the image, top-5 classes with confidence, and model/version. The wrapper address is configured by SERVICE_URL in docker-compose.yml; class names and examples are read from data/processed/v1/annotations/test.json.
+
+Stop the demo:
+
+```bash
+make demo-down
+```
+
+The model was trained on CIFAR-10: ten 32x32 classes (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck). A photo of a person or another object outside CIFAR-10 is therefore forced into one of these classes and may be wrong. This is a limitation of the training dataset.
+
+Screenshots from the demo are stored in reports/screenshots/ and attached to the pull request.
+
+На фотографии человека из [4.png](reports/screenshots/4.png) модель предсказала класс `bird` с вероятностью 88%; следующие варианты — `dog` (4%), `cat` (3%), `deer` (3%) и `horse` (1%). Это ожидаемая ошибка для изображения вне обучающего распределения: модель не распознает людей, а выбирает наиболее похожий по визуальным признакам класс CIFAR-10. Поэтому такой результат показывает ограничение обучающей выборки, а не то, что на фотографии действительно находится птица.

@@ -1,0 +1,9 @@
+FROM python:3.12.8-slim
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir uv==0.5.24 \
+    && uv sync --frozen --no-dev
+ENV PYTHONPATH=/app/src
+ENV GRADIO_SERVER_NAME=0.0.0.0
+CMD ["uv", "run", "--no-dev", "python", "-m", "my_ds_project.demo.app"]
