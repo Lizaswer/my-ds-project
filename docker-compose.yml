@@ -187,10 +187,35 @@ services:
     volumes:
       - ./data:/app/data:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
       interval: 10s
       timeout: 5s
       retries: 10
+
+
+  demo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.demo
+    container_name: demo
+    depends_on:
+      serving:
+        condition: service_healthy
+    environment:
+      - SERVICE_URL=http://serving:8080
+      - TEST_DATA_PATH=/app/data/processed/v1
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - GRADIO_SERVER_PORT=7860
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
 
 volumes:
