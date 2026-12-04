@@ -151,6 +151,48 @@ services:
       - ./data:/app/data
       - ./configs:/app/configs
 
+
+  triton:
+    image: nvcr.io/nvidia/tritonserver:26.09-py3
+    container_name: triton
+    command: tritonserver --model-repository=/models --log-verbose=0
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8002:8002"
+    volumes:
+      - ./model_repository:/models:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/v2/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  serving:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.serving
+    container_name: serving
+    depends_on:
+      triton:
+        condition: service_healthy
+    environment:
+      - TRITON_URL=triton:8000
+      - MODEL_NAME=cifar_cnn
+      - MODEL_VERSION=1
+      - STATS_PATH=/app/data/processed/v1/stats.json
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+
 volumes:
   rustfs_data:
   postgres_data:

@@ -45,3 +45,13 @@ make infra-up
 make experiments CONFIG=configs/grid.yaml
 make infra-down
 ```
+
+## Serving
+
+Развернута модель cifar10-simple-cnn / grid-3-train.lr=0.001-train.batch_size=64 как cifar_cnn:1. Экспорт и запуск:
+
+make export
+make serve-up
+curl -F file=@data/processed/v1/images/test_00000.png http://localhost:8080/predict
+
+Обертка читает stats.json, выполняет RGB/32x32/ToTensor-нормализацию и обращается к Triton через HTTP. Triton работает с двумя CPU-инстансами и dynamic batching (задержка 500 мкс). Проверка метрик выполняется make verify, допуски по умолчанию: loss 0.02, accuracy/F1 0.01. Результат нагрузочного теста: reports/load_test.md.

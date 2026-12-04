@@ -1,4 +1,4 @@
-.PHONY: setup check lint types s3-up s3-down ingest data infra-up experiments infra-down
+.PHONY: setup check lint types s3-up s3-down ingest data infra-up experiments infra-down export serve-up verify load-test serve-down
 
 # --- Из ДЗ №1 ---
 setup:
@@ -54,4 +54,20 @@ experiments:
 	docker compose run --rm trainer uv run --no-dev python -m my_ds_project.run_experiments --grid-config $(CONFIG)
 
 infra-down:
+	docker compose down --remove-orphans
+
+
+export:
+	uv run python -m my_ds_project.serving.export
+
+serve-up:
+	docker compose up -d triton serving
+
+verify:
+	uv run python -m my_ds_project.serving.verify
+
+load-test:
+	uv run python -m my_ds_project.serving.load_test
+
+serve-down:
 	docker compose down --remove-orphans
